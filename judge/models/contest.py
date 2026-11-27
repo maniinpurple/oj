@@ -71,11 +71,20 @@ class Contest(models.Model):
     SCOREBOARD_HIDDEN = 'H'
     SCOREBOARD_AFTER_CONTEST = 'C'
     SCOREBOARD_AFTER_PARTICIPATION = 'P'
+    SCOREBOARD_HIDE_PARTICIPATION = 'U'
     SCOREBOARD_VISIBILITY = (
         (SCOREBOARD_VISIBLE, _('Visible')),
         (SCOREBOARD_HIDDEN, _('Always hidden')),
         (SCOREBOARD_AFTER_CONTEST, _('Hidden for duration of contest')),
         (SCOREBOARD_AFTER_PARTICIPATION, _('Hidden for duration of participation')),
+        (SCOREBOARD_HIDE_PARTICIPATION, _('Hide participation details')),
+    )
+    SCOREBOARD_VISIBILITY_VN = (
+        (SCOREBOARD_VISIBLE, _('Hiển thị')),
+        (SCOREBOARD_HIDDEN, _('Luôn ẩn')),
+        (SCOREBOARD_AFTER_CONTEST, _('Ẩn trong thời gian thi')),
+        (SCOREBOARD_AFTER_PARTICIPATION, _('Ẩn cho đến khi kết thúc tham gia')),
+        (SCOREBOARD_HIDE_PARTICIPATION, _('Ẩn thông tin tham gia')),
     )
     sort_order = models.IntegerField(verbose_name=_('sort order'), default=0, db_index=True)
     key = models.CharField(max_length=32, verbose_name=_('contest id'), unique=True,
@@ -318,7 +327,7 @@ class Contest(models.Model):
             return False
         if not self.can_join:
             return False
-        if (self.scoreboard_visibility in (self.SCOREBOARD_AFTER_CONTEST, self.SCOREBOARD_AFTER_PARTICIPATION) and
+        if (self.scoreboard_visibility in (self.SCOREBOARD_AFTER_CONTEST, self.SCOREBOARD_AFTER_PARTICIPATION, self.SCOREBOARD_HIDE_PARTICIPATION) and
                 not self.ended):
             return False
         return True
