@@ -3,6 +3,7 @@ import os
 from collections import namedtuple
 from itertools import groupby
 from operator import attrgetter
+from urllib.parse import urlparse
 
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
@@ -316,7 +317,10 @@ class SubmissionSourceDownload(SubmissionDetailBase):
             response['Content-Type'] = 'application/octet-stream'
             response['Content-Disposition'] = 'attachment; filename=%s_%s_%s.%s' % (problem_code, username, id, ext)
 
-            url_path = submission.source.source
+            url_path = urlparse(submission.source.source).path
+            if not url_path.startswith('/'):
+                url_path = '/' + url_path
+
             file_path = default_storage.path(os.path.join(settings.SUBMISSION_FILE_UPLOAD_MEDIA_DIR, problem_code,
                                                           str(user_id), os.path.basename(url_path)))
             add_file_response(request, response, url_path, file_path)

@@ -33,17 +33,17 @@ class MinValueOrNoneValidator(MinValueValidator):
 
 class ContestTag(models.Model):
     color_validator = RegexValidator('^#(?:[A-Fa-f0-9]{3}){1,2}$', _('Invalid colour.'))
-
-    name = models.CharField(max_length=20, verbose_name=_('tag name'), unique=True,
-                            validators=[RegexValidator(r'^[a-z-]+$', message=_('Lowercase letters and hyphens only.'))])
+    key = models.CharField(max_length=50, verbose_name=_('tag key'), unique=True,
+                           validators=[RegexValidator(r'^[a-z-]+$', message=_('Lowercase letters and hyphens only.'))])
+    display_name = models.CharField(max_length=90, verbose_name=_('tag display name'), unique=True, default='')
     color = models.CharField(max_length=7, verbose_name=_('tag colour'), validators=[color_validator])
     description = models.TextField(verbose_name=_('tag description'), blank=True)
 
     def __str__(self):
-        return self.name
+        return self.key
 
     def get_absolute_url(self):
-        return reverse('contest_tag', args=[self.name])
+        return reverse('contest_tag_list', args=[self.key])
 
     @property
     def text_color(self, cache={}):
@@ -58,6 +58,12 @@ class ContestTag(models.Model):
     class Meta:
         verbose_name = _('contest tag')
         verbose_name_plural = _('contest tags')
+
+
+class RankDisplayOptions(models.IntegerChoices):
+    AVATAR = 1, _('Avatar')
+    LOGO = 2, _('Logo')
+    HIDDEN = 3, _('Hidden')
 
 
 class Contest(models.Model):
@@ -80,6 +86,7 @@ class Contest(models.Model):
         (SCOREBOARD_AFTER_PARTICIPATION, _('Ẩn cho đến khi kết thúc tham gia')),
         (SCOREBOARD_HIDE_PARTICIPATION, _('Ẩn thông tin tham gia')),
     )
+    sort_order = models.IntegerField(verbose_name=_('sort order'), default=0, db_index=True)
     key = models.CharField(max_length=32, verbose_name=_('contest id'), unique=True,
                            validators=[RegexValidator('^[a-z0-9_]+$', _('Contest id must be ^[a-z0-9_]+$'))])
     name = models.CharField(max_length=100, verbose_name=_('contest name'), db_index=True)
@@ -202,6 +209,8 @@ class Contest(models.Model):
                                            blank=True, default='', max_length=255)
     allow_spotlight = models.BooleanField(verbose_name=_('Allow spotlight ranking'),
                                           default=False)
+    rank_display_options = models.IntegerField(default=RankDisplayOptions.HIDDEN, choices=RankDisplayOptions.choices,
+                                               verbose_name=_('rank display options'))
 
     @cached_property
     def format_class(self):
@@ -554,6 +563,7 @@ class Contest(models.Model):
         )
         verbose_name = _('contest')
         verbose_name_plural = _('contests')
+        ordering = ('sort_order', 'key')
 
 
 class ContestAnnouncement(models.Model):

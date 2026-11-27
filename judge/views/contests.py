@@ -9,6 +9,7 @@ from operator import attrgetter, itemgetter
 from bs4 import BeautifulSoup
 from django import forms
 from django.conf import settings
+from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.context_processors import PermWrapper
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.contrib.auth.models import User as UserModel
@@ -24,11 +25,13 @@ from django.template.defaultfilters import date as date_filter, floatformat
 from django.template.loader import get_template
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.decorators import method_decorator
 from django.utils.functional import cached_property
-from django.utils.html import escape, format_html
+from django.utils.html import escape, format_html, json_script
 from django.utils.safestring import mark_safe
 from django.utils.timezone import make_aware
 from django.utils.translation import gettext as _, gettext_lazy
+from django.views.decorators.cache import never_cache
 from django.views.generic import FormView, ListView, TemplateView, View
 from django.views.generic.detail import DetailView, SingleObjectMixin
 from django.views.generic.edit import CreateView, UpdateView
@@ -45,6 +48,7 @@ from judge.forms import ContestAnnouncementForm, ContestCloneForm, ContestDownlo
     ProposeContestProblemFormSet
 from judge.models import Contest, ContestAnnouncement, ContestMoss, ContestParticipation, ContestProblem, ContestTag, \
     Organization, Problem, ProblemClarification, Profile, Submission, WarningLog
+from judge.resolver import ResolverPayloadError, build_resolver_payload
 from judge.tasks import on_new_contest, prepare_contest_data, run_moss
 from judge.utils.celery import redirect_to_task_status, task_status_by_id, task_status_url_by_id
 from judge.utils.cms import parse_csv_ranking
@@ -58,7 +62,7 @@ from judge.utils.views import DiggPaginatorMixin, QueryStringSortMixin, SingleOb
 __all__ = ['ContestList', 'ContestDetail', 'ContestRanking', 'ContestJoin', 'ContestLeave', 'ContestCalendar',
            'ContestClone', 'ContestStats', 'ContestMossView', 'ContestMossDelete',
            'ContestParticipationList', 'ContestParticipationDisqualify', 'get_contest_ranking_list',
-           'base_contest_ranking_list', 'ComputeMoss', 'ExportMoss', 'SpotlightContestRanking']
+           'base_contest_ranking_list', 'ComputeMoss', 'ExportMoss', 'SpotlightContestRanking', 'ContestTagList']
 
 
 def _find_contest(request, key, private_check=True):
@@ -114,7 +118,7 @@ class ContestList(QueryStringSortMixin, DiggPaginatorMixin, TitleMixin, ContestL
 
     def get_queryset(self):
         self.search_query = None
-        query_set = self._get_queryset().order_by(self.order, 'key').filter(end_time__lt=self._now)
+        query_set = self._get_queryset().order_by('sort_order', self.order, 'key').filter(end_time__lt=self._now)
         if 'search' in self.request.GET:
             self.search_query = search_query = ' '.join(self.request.GET.getlist('search')).strip()
             if search_query:
@@ -147,9 +151,13 @@ class ContestList(QueryStringSortMixin, DiggPaginatorMixin, TitleMixin, ContestL
                     active.append(participation)
                     present.remove(participation.contest)
 
-        active.sort(key=attrgetter('end_time', 'key'))
-        present.sort(key=attrgetter('end_time', 'key'))
-        future.sort(key=attrgetter('start_time'))
+        active.sort(key=lambda p: (p.contest.sort_order, p.contest.key))
+        present.sort(key=lambda c: (c.sort_order, c.key))
+        future.sort(key=lambda c: (c.sort_order, c.key))
+
+        # active.sort(key=attrgetter('end_time', 'key'))
+        # present.sort(key=attrgetter('end_time', 'key'))
+        # future.sort(key=attrgetter('start_time'))
         context['active_participations'] = active
         context['current_contests'] = present
         context['future_contests'] = future
@@ -158,6 +166,84 @@ class ContestList(QueryStringSortMixin, DiggPaginatorMixin, TitleMixin, ContestL
         context['first_page_href'] = '.'
         context['page_suffix'] = '#past-contests'
         context['search_query'] = self.search_query
+        context.update(self.get_sort_context())
+        context.update(self.get_sort_paginate_context())
+        return context
+
+
+class ContestTagList(QueryStringSortMixin, DiggPaginatorMixin, TitleMixin, ContestListMixin, ListView):
+    model = Contest
+    paginate_by = 20
+    template_name = 'contest/contest-tag.html'
+    title = gettext_lazy('Các kỳ thi thuộc mục')
+    context_object_name = 'past_contests'
+    all_sorts = frozenset(('name', 'user_count', 'start_time'))
+    default_desc = frozenset(('name', 'user_count'))
+    default_sort = '-start_time'
+
+    @cached_property
+    def _now(self):
+        return timezone.now()
+
+    def _get_queryset(self):
+        return super().get_queryset().prefetch_related('tags', 'organizations', 'authors', 'curators', 'testers')
+
+    def get_queryset(self):
+        self.search_query = None
+        self.tag = self.kwargs.get('key')
+        query_set = self._get_queryset().order_by(self.order, 'key')
+        if self.tag:
+            self.tag = get_object_or_404(ContestTag, key=self.tag)
+            query_set = query_set.filter(tags__key=self.tag)
+        if 'search' in self.request.GET:
+            self.search_query = search_query = ' '.join(self.request.GET.getlist('search')).strip()
+            if search_query:
+                query_set = query_set.filter(Q(key__icontains=search_query) | Q(name__icontains=search_query))
+        return query_set
+
+    def get_paginator(self, queryset, per_page, orphans=0, allow_empty_first_page=True, **kwargs):
+        return super().get_paginator(queryset, per_page, orphans, allow_empty_first_page,
+                                     count=self.get_queryset().values('id').count(), **kwargs)
+
+    def get_context_data(self, **kwargs):
+        context = super(ContestTagList, self).get_context_data(**kwargs)
+        present, active, future = [], [], []
+        finished = set()
+        for contest in self._get_queryset().exclude(end_time__lt=self._now).filter(tags__key=self.kwargs.get('key')):
+            if contest.start_time > self._now:
+                future.append(contest)
+            else:
+                present.append(contest)
+
+        if self.request.user.is_authenticated:
+            for participation in ContestParticipation.objects.filter(virtual=0, user=self.request.profile,
+                                                                     contest_id__in=present) \
+                    .select_related('contest') \
+                    .prefetch_related('contest__authors', 'contest__curators', 'contest__testers') \
+                    .annotate(key=F('contest__key')):
+                if participation.ended:
+                    finished.add(participation.contest.key)
+                else:
+                    active.append(participation)
+                    present.remove(participation.contest)
+
+        active.sort(key=lambda p: (p.contest.sort_order, p.contest.key))
+        present.sort(key=lambda c: (c.sort_order, c.key))
+        future.sort(key=lambda c: (c.sort_order, c.key))
+
+        # active.sort(key=attrgetter('end_time', 'key'))
+        # present.sort(key=attrgetter('end_time', 'key'))
+        # future.sort(key=attrgetter('start_time'))
+        context['title'] = _('Các kỳ thi thuộc mục "%s"') % self.tag.display_name
+        context['active_participations'] = active
+        context['current_contests'] = present
+        context['future_contests'] = future
+        context['finished_contests'] = finished
+        context['now'] = self._now
+        context['first_page_href'] = '.'
+        context['page_suffix'] = '#past-contests'
+        context['search_query'] = self.search_query
+        context['current_tag_key'] = self.tag.key if self.tag else None
         context.update(self.get_sort_context())
         context.update(self.get_sort_paginate_context())
         return context
@@ -841,8 +927,9 @@ class ContestStats(TitleMixin, ContestMixin, DetailView):
 
 ContestRankingProfile = namedtuple(
     'ContestRankingProfile',
-    'id user css_class username points cumtime tiebreaker organization participation '
-    'participation_rating problem_cells result_cell virtual display_name',
+    'id user css_class username avt_url points cumtime tiebreaker organization '
+    'participation participation_rating problem_cells result_cell virtual '
+    'display_name user_rank_logo',
 )
 
 BestSolutionData = namedtuple('BestSolutionData', 'code points time state is_pretested')
@@ -863,6 +950,8 @@ def make_contest_ranking_profile(contest, participation, contest_problems, first
         user=user.user,
         css_class=user.css_class,
         username=user.username,
+        avt_url=user.avt_url,
+        user_rank_logo=user.user_rank_logo,
         points=participation.score if not frozen else participation.frozen_score,
         cumtime=participation.cumtime if not frozen else participation.frozen_cumtime,
         tiebreaker=participation.tiebreaker if not frozen else participation.frozen_tiebreaker,
@@ -1044,134 +1133,41 @@ class ContestRanking(ContestRankingBase):
         return context
 
 
-class SpotlightContestRankingBase(ContestMixin, TitleMixin, DetailView):
+@method_decorator(never_cache, name='dispatch')
+class SpotlightContestRanking(ContestMixin, TitleMixin, DetailView):
     template_name = 'contest/spotlight-ranking.html'
-    ranking_table_template = get_template('contest/spotlight-ranking-table.html')
-    tab = None
+    tab = 'spotlight_ranking'
 
     def get_title(self):
-        raise NotImplementedError()
-
-    def get_content_title(self):
-        return self.object.name
-
-    def get_ranking_list(self):
-        raise NotImplementedError()
-
-    @property
-    def is_frozen(self):
-        return False
-
-    def check_can_see_own_scoreboard(self):
-        if not self.object.can_see_own_scoreboard(self.request.user):
-            raise Http404()
-
-    def get_rendered_ranking_table(self):
-        users, problems, total_ac = self.get_ranking_list()
-
-        return self.ranking_table_template.render(request=self.request, context={
-            'table_id': 'ranking-table',
-            'users': users,
-            'problems': problems,
-            'total_ac': total_ac,
-            'contest': self.object,
-            'has_rating': self.object.ratings.exists(),
-            'is_frozen': self.is_frozen,
-            'perms': PermWrapper(self.request.user),
-            'can_edit': self.can_edit,
-            'is_ICPC_format': (self.object.format.name == ICPCContestFormat.name),
-        })
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-
-        self.check_can_see_own_scoreboard()
-
-        context['rendered_ranking_table'] = self.get_rendered_ranking_table()
-        context['tab'] = self.tab
-        return context
+        return _('%s Resolver') % self.object.name
 
     def get(self, request, *args, **kwargs):
-        if 'raw' in request.GET:
-            self.object = self.get_object()
-
-            self.check_can_see_own_scoreboard()
-
-            return HttpResponse(self.get_rendered_ranking_table(), content_type='text/plain')
-        return super().get(request, *args, **kwargs)
-
-
-class SpotlightContestRanking(SpotlightContestRankingBase):
-    tab = 'spotlight_ranking'
-    show_virtual = False
-
-    def get_title(self):
-        return _('%s Rescore Rankings') % self.object.name
+        self.object = self.get_object()
+        if not self.can_view_resolver:
+            return HttpResponseForbidden()
+        context = self.get_context_data(object=self.object)
+        return self.render_to_response(context)
 
     @cached_property
-    def is_frozen(self):
-        return self.object.is_frozen and not self.can_edit
-
-    @property
-    def cache_key(self):
-        return f'contest_ranking_cache_{self.object.key}_{self.show_virtual}_{self.is_frozen}_' \
-               f'{self.request.LANGUAGE_CODE}'
-
-    @property
-    def bypass_cache_ranking(self):
-        return self.object.scoreboard_cache_timeout == 0 or self.can_edit or \
-            (self.request.user.is_authenticated and not self.object.can_see_full_scoreboard(self.request.user))
-
-    def get_ranking_queryset(self):
-        if self.is_frozen:
-            queryset = base_contest_frozen_ranking_queryset(self.object)
-        else:
-            queryset = base_contest_ranking_queryset(self.object)
-        if not self.show_virtual:
-            queryset = queryset.filter(virtual=ContestParticipation.LIVE)
-        return queryset
-
-    def get_full_ranking_list(self):
-        if 'show_virtual' in self.request.GET:
-            self.show_virtual = self.request.session['show_virtual'] \
-                              = self.request.GET.get('show_virtual').lower() == 'true'
-        else:
-            self.show_virtual = self.request.session.get('show_virtual', False)
-
-        queryset = self.get_ranking_queryset()
-        return get_contest_ranking_list(
-            self.request, self.object,
-            ranking_list=partial(base_contest_ranking_list, queryset=queryset, frozen=self.is_frozen),
+    def can_view_resolver(self):
+        return self.can_edit or (
+            self.object.ended and self.request.user.has_perm('judge.can_view_spotlight')
         )
 
-    def get_ranking_list(self):
-        if not self.object.can_see_full_scoreboard(self.request.user):
-            queryset = self.object.users.filter(user=self.request.profile, virtual=ContestParticipation.LIVE)
-            return get_contest_ranking_list(
-                self.request, self.object,
-                ranking_list=partial(base_contest_ranking_list, queryset=queryset),
-                ranker=lambda users, key: ((_('???'), user) for user in users),
-            )
-
-        return self.get_full_ranking_list()
-
-    def get_rendered_ranking_table(self):
-        if self.bypass_cache_ranking:
-            return super().get_rendered_ranking_table()
-
-        rendered_ranking_table = cache.get(self.cache_key, None)
-        if rendered_ranking_table is None:
-            rendered_ranking_table = super().get_rendered_ranking_table()
-            cache.set(self.cache_key, rendered_ranking_table, self.object.scoreboard_cache_timeout)
-
-        return rendered_ranking_table
-
     def get_context_data(self, **kwargs):
+        if not self.can_view_resolver:
+            raise PermissionDenied
         context = super().get_context_data(**kwargs)
-        context['has_rating'] = self.object.ratings.exists()
-        context['show_virtual'] = self.show_virtual
-        context['is_frozen'] = self.is_frozen
-        context['cache_timeout'] = 0 if self.bypass_cache_ranking else self.object.scoreboard_cache_timeout
+
+        try:
+            payload = build_resolver_payload(self.object)
+        except ResolverPayloadError as error:
+            context['resolver_error'] = str(error)
+            context['resolver_data_script'] = None
+        else:
+            context['resolver_error'] = None
+            context['resolver_data_script'] = json_script(payload, 'resolver-data')
+        context['tab'] = self.tab
         return context
 
 
@@ -1668,3 +1664,44 @@ class ContestDownloadData(ContestDataMixin, SingleObjectMixin, View):
         response['Content-Type'] = 'application/zip'
         response['Content-Disposition'] = 'attachment; filename=%s-data.zip' % self.object.key
         return response
+
+
+@method_decorator(staff_member_required, name='dispatch')
+class ContestReorder(View):
+    def get(self, request):
+        now = timezone.now()
+        contests = Contest.objects.prefetch_related('tags', 'organizations').order_by('sort_order', 'key')
+
+        year = request.GET.get('year')
+        tag_key = request.GET.get('tag')
+
+        if year:
+            contests = contests.filter(start_time__year=year)
+        if tag_key:
+            contests = contests.filter(tags__key=tag_key)
+
+        all_years = Contest.objects.dates('start_time', 'year', order='DESC')
+        all_tags = ContestTag.objects.all().order_by('key')
+        return render(request, 'contest/reorder.html', {
+            'title': _('Reorder contests'),
+            'future_contests': contests.filter(start_time__gt=now),
+            'current_contests': contests.filter(start_time__lte=now, end_time__gte=now),
+            'past_contests': contests.filter(end_time__lt=now),
+            'all_years': [d.year for d in all_years],
+            'all_tags': all_tags,
+            'current_year': year,
+            'current_tag': tag_key,
+        })
+
+    def post(self, request):
+        data = json.loads(request.body)
+        for section in ('future', 'present', 'past'):
+            keys = data.get(section, [])
+            if not keys:
+                continue
+            current_orders = sorted(
+                Contest.objects.filter(key__in=keys).values_list('sort_order', flat=True),
+            )
+            for key, sort_val in zip(keys, current_orders):
+                Contest.objects.filter(key=key).update(sort_order=sort_val)
+        return JsonResponse({'status': 'ok'})

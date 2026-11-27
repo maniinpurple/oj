@@ -2766,6 +2766,26 @@ msgstr "yêu cầu tham gia tổ chức"
 msgid "organization join requests"
 msgstr "yêu cầu tham gia tổ chức"
 
+#: judge/models/profile.py:460
+msgid "WarningLogs"
+msgstr "Lịch sử cảnh báo"
+
+#: judge/models/profile.py:461
+msgid "offender"
+msgstr "Người vi phạm"
+
+#: judge/models/profile.py:462
+msgid "judge_admin"
+msgstr "Người xử lý"
+
+#: judge/models/profile.py:463
+msgid "warning reason"
+msgstr "Lý do vi phạm"
+
+#: judge/models/profile.py:464
+msgid "timestamp"
+msgstr "Thời điểm vi phạm"
+
 #: judge/models/runtime.py:19
 msgid "short identifier"
 msgstr "nhận dạng ngắn"
@@ -5473,7 +5493,7 @@ msgstr "Thời gian tham gia đã kết thúc."
 
 #: templates/contest/ranking-table.html:57
 msgid "Penalty"
-msgstr ""
+msgstr "Phạt"
 
 #: templates/contest/ranking.html:311
 msgid "Search organizations"
@@ -7525,6 +7545,10 @@ msgstr "Ít"
 msgid "More"
 msgstr "Nhiều"
 
+#: templates/contest/spotlight-ranking.html
+msgid "More actions"
+msgstr "Thêm thao tác"
+
 #: templates/user/user-about.html:122
 msgid "Rating history"
 msgstr "Lịch sử rating"
@@ -7624,3 +7648,456 @@ msgstr "Số bài"
 #: templates/widgets/select_all.html:8
 msgid "Check all"
 msgstr "Chọn tất cả"
+
+#: judge/models/profile.py: 160
+msgid "logo name"
+msgstr "Tên logo"
+
+#: judge/models/profile.py: 162
+msgid "logo file"
+msgstr "File logo"
+
+#: judge/models/contest.py: 203
+msgid "rank display options"
+msgstr "Hiển thị đại diện trong rank"
+
+#: judge/models/profile.py:170
+msgid "unpublic logo"
+msgstr "Không công khai logo"
+
+#: judge/models/profile.py:171
+msgid "If enabled, only selected users or users within the organization selected below will be able to use the logo. Leave the fields below blank so no one can see this logo"
+msgstr "Nếu bật, chỉ những người dùng được chọn hoặc người dùng trong tổ chức được chọn bên dưới mới có thể sử dụng logo. Để trống những trường bên dưới để ẩn đi logo này"
+
+#: judge/models/profile.py:175
+msgid "users are permitted"
+msgstr "Người dùng được phép"
+
+#: judge/models/profile.py:176
+msgid "If private, only these users may choose the logo"
+msgstr "Nếu cho private, chỉ những người dùng trên mới được chọn logo"
+
+#: judge/models/profile.py:178
+msgid "If private, only these organizations may choose the logo"
+msgstr "Nếu cho private, chỉ những tổ chức trên mới có thể chọn logo"
+
+#: judge/forms.py:93
+#, python-format
+msgid "You are not allowed to use this logo"
+msgstr ""
+"Bạn không có quyền sử dụng logo này!"
+
+#: judge/admin/profile.py:62
+msgid "This user is not allowed to use this logo"
+msgstr "Người dùng này không có quyền sử dụng logo này!"
+
+#: judge/view/contest.py:1776
+msgid "Reorder contests"
+msgstr "Sắp xếp lại các cuộc thi"
+
+#: templates/contest/reorder.html
+msgid "Contest year"
+msgstr "Năm tổ chức"
+
+#: templates/contest/reorder.html
+msgid "Contest tag"
+msgstr "Thẻ kỳ thi"
+
+#: templates/contest/reorder.html
+msgid "Clear filters"
+msgstr "Xoá bộ lọc"
+
+#: templates/contest/reorder.html
+msgid "Save order"
+msgstr "Lưu thứ tự này"
+
+#: templates/contest/reorder.html
+msgid "No contests"
+msgstr "Không có kỳ thi"
+
+#: templates/contest/reorder.html
+msgid "Order saved"
+msgstr "Đã cập nhật thứ tự này"
+
+#: templates/contest/reorder.html
+msgid "Error while saving order"
+msgstr "Lỗi khi cập nhật thứ tự mới"
+
+#: templates/contest/reorder.html
+msgid "Your changes may not have been saved yet. Do you want to leave the page"
+msgstr "Các thay đổi của bạn có thể chưa được lưu. Bạn có muốn rời khỏi trang không"
+#: templates/contest/spotlight-ranking.html
+msgid "Advanced"
+msgstr "Nâng cao"
+
+#: templates/contest/spotlight-ranking.html
+msgid "After reveal"
+msgstr "Sau khi mở"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Authoritative first solve"
+msgstr "First Solve theo kết quả thực tế"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Auto"
+msgstr "Tự động"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Autoplay after start"
+msgstr "Tự động chạy sau khi bắt đầu"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Autoplay stops"
+msgstr "Điểm dừng tự động"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Award"
+msgstr "Giải thưởng"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Award zone starts at rank"
+msgstr "Vùng giải thưởng bắt đầu từ hạng"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Back"
+msgstr "Quay lại"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Beginning"
+msgstr "Từ đầu"
+
+#: templates/contest/spotlight-ranking.html
+msgid "By contestant"
+msgstr "Theo thí sinh"
+
+#: templates/contest/spotlight-ranking.html
+msgid "By problem"
+msgstr "Theo bài"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Cell legend"
+msgstr "Chú giải ô"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Choose a speed preset"
+msgstr "Chọn một mức tốc độ"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Close help or leave fullscreen"
+msgstr "Đóng trợ giúp hoặc thoát toàn màn hình"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Close shortcuts"
+msgstr "Đóng phím tắt"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Current position"
+msgstr "Vị trí hiện tại"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Entering award zone"
+msgstr "Khi vào vùng giải thưởng"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Failed"
+msgstr "Không đạt"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Partial"
+msgstr "Một phần"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Fast forward"
+msgstr "Tiến nhanh"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Fast forward to the same pause without narrative delays"
+msgstr "Tiến nhanh tới cùng điểm dừng mà không chờ nhịp trình diễn"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Faster"
+msgstr "Nhanh hơn"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Faster autoplay"
+msgstr "Tăng tốc độ tự động"
+
+#: templates/contest/spotlight-ranking.html
+msgid "First solve uses authoritative contest result data"
+msgstr "First Solve dùng dữ liệu kết quả thực tế của cuộc thi"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Forward"
+msgstr "Tiếp"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Forward to the next narrative pause"
+msgstr "Tiến tới điểm dừng trình diễn tiếp theo"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Fullscreen"
+msgstr "Toàn màn hình"
+
+#: templates/contest/spotlight-ranking.html
+msgid "HUD"
+msgstr "Bảng điều khiển"
+
+#: templates/contest/spotlight-ranking.html
+msgid "ICPC ceremony"
+msgstr "Trình diễn ICPC"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Manual only"
+msgstr "Chỉ thủ công"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Mode"
+msgstr "Chế độ"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Movement"
+msgstr "Thay đổi vị trí"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Official freeze"
+msgstr "Bảng đóng băng"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Operator HUD"
+msgstr "Bảng điều khiển người trình diễn"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Play"
+msgstr "Chạy"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Play or pause autoplay"
+msgstr "Chạy hoặc tạm dừng tự động"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Present the final standings with an automatic bottom-up ceremony."
+msgstr "Trình diễn bảng xếp hạng cuối cùng theo thứ tự tự động từ dưới lên."
+
+#: templates/contest/spotlight-ranking.html
+msgid "Remaining"
+msgstr "Còn lại"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Replay"
+msgstr "Chạy lại"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Reset"
+msgstr "Đặt lại"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Resolver"
+msgstr "Trình diễn kết quả"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Resolver controls"
+msgstr "Điều khiển trình diễn"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Resolver shortcuts"
+msgstr "Phím tắt trình diễn"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Resolver standings"
+msgstr "Bảng xếp hạng trình diễn"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Reveal order"
+msgstr "Thứ tự mở"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Seed"
+msgstr "Mã thứ tự"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Setup"
+msgstr "Thiết lập"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Shortcuts"
+msgstr "Phím tắt"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Show or hide operator HUD"
+msgstr "Hiện hoặc ẩn bảng điều khiển người trình diễn"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Show this help"
+msgstr "Hiện trợ giúp này"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Single-step from rank"
+msgstr "Thao tác từng bước từ hạng"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Slow down or speed up"
+msgstr "Giảm hoặc tăng tốc"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Slower"
+msgstr "Chậm hơn"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Slower autoplay"
+msgstr "Giảm tốc độ tự động"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Speed"
+msgstr "Tốc độ"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Start information"
+msgstr "Thông tin bắt đầu"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Start Resolver"
+msgstr "Bắt đầu trình diễn"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Start state"
+msgstr "Trạng thái bắt đầu"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Target"
+msgstr "Mục tiêu"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Timing zone"
+msgstr "Vùng nhịp"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Toggle fullscreen"
+msgstr "Bật hoặc tắt toàn màn hình"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Total AC"
+msgstr "Tổng AC"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Use 0 to keep continuous playback."
+msgstr "Dùng 0 để tiếp tục chạy liên tục."
+
+#: templates/contest/spotlight-ranking.html
+msgid "Apply settings"
+msgstr "Áp dụng thiết lập"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Restart presentation"
+msgstr "Khởi động lại trình diễn"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Changing the start state requires restarting the presentation."
+msgstr "Thay đổi trạng thái bắt đầu yêu cầu khởi động lại trình diễn."
+
+#: templates/contest/spotlight-ranking.html
+msgid "Reveal highlight"
+msgstr "Hiệu ứng nhấn khi mở kết quả"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Off"
+msgstr "Tắt"
+
+#: templates/contest/spotlight-ranking.html
+msgid "0.25 seconds"
+msgstr "0,25 giây"
+
+#: templates/contest/spotlight-ranking.html
+msgid "0.5 seconds"
+msgstr "0,5 giây"
+
+#: templates/contest/spotlight-ranking.html
+msgid "0.75 seconds"
+msgstr "0,75 giây"
+
+#: templates/contest/spotlight-ranking.html
+msgid "1 second"
+msgstr "1 giây"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Follow position"
+msgstr "Theo dõi vị trí"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Auto-scroll during automatic reveal"
+msgstr "Tự động cuộn khi mở kết quả tự động"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Auto-scroll during manual reveal"
+msgstr "Tự động cuộn khi mở kết quả thủ công"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Single-step in Top N"
+msgstr "Thao tác từng bước trong Top N"
+
+#: templates/contest/spotlight-ranking.html
+msgid "0 disables single-step mode."
+msgstr "0 để tắt chế độ từng bước."
+
+#: templates/contest/spotlight-ranking.html
+msgid "Award zone: Top N"
+msgstr "Vùng giải thưởng: Top N"
+
+#: templates/contest/spotlight-ranking.html
+msgid "0 disables the award zone."
+msgstr "0 để tắt vùng giải thưởng."
+
+#: templates/contest/spotlight-ranking.html
+msgid "Pause when ceremony reaches the award zone"
+msgstr "Dừng khi trình diễn bắt đầu vào vùng giải thưởng"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Pause after revealing First Solve"
+msgstr "Dừng sau khi mở First Solve"
+
+#: templates/contest/spotlight-ranking.html
+msgid "First Solve is the actual earliest accepted solve and does not depend on presentation order."
+msgstr "First Solve là lần giải đúng sớm nhất thực tế của bài và không phụ thuộc vào thứ tự trình diễn."
+
+#: templates/contest/spotlight-ranking.html
+msgid "Advance to the next narrative or reveal pause"
+msgstr "Tiến tới điểm dừng trình diễn hoặc mở kết quả tiếp theo"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Return to the previous presentation checkpoint"
+msgstr "Quay về mốc trình diễn trước"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Refresh results"
+msgstr "Tải lại kết quả"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Snapshot status"
+msgstr "Trạng thái snapshot"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Snapshot generated"
+msgstr "Snapshot được tạo"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Pause before moving rows"
+msgstr "Dừng trước khi đổi vị trí"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Show the new score and rank before moving, at every playback speed."
+msgstr "Hiện điểm và hạng mới trước khi di chuyển, ở mọi tốc độ chạy."
+
+#: templates/contest/spotlight-ranking.html
+msgid "Hide controls"
+msgstr "Ẩn điều khiển"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Show controls"
+msgstr "Hiện điều khiển"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Show or hide presentation controls"
+msgstr "Ẩn hoặc hiện thanh điều khiển trình diễn"
+
+#: templates/contest/spotlight-ranking.html
+msgid "Close help, show controls or leave fullscreen"
+msgstr "Đóng trợ giúp, hiện điều khiển hoặc thoát toàn màn hình"
